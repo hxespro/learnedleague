@@ -1,315 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Learned League</title>
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background: #f5f5f5;
-        margin: 0;
-        padding: 20px;
-    }
-    a {
-    text-decoration: none;
-    color: inherit;
-}
-
-    h1 {
-        text-align: center;
-    }
-
-    #container {
-        max-width: 600px;
-        margin: auto;
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        box-shadow: 0 0 10px rgba(0,0,0,0.1);
-    }
-
-    #messageInput {
-        width: 96%;
-        padding: 10px;
-        font-size: 16px;
-        border-radius: 5px;
-        border: 1px solid #ccc;
-    }
-
-    button {
-        margin-top: 10px;
-        width: 100%;
-        padding: 10px;
-        font-size: 16px;
-        background: #0078ff;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-    }
-
-    button:hover {
-        background: #005fcc;
-    }
-
-    ul {
-        margin-top: 20px;
-        padding: 0;
-        list-style: none;
-    }
-
-    li {
-        background: #e9e9e9;
-        padding: 10px;
-        margin-bottom: 10px;
-        border-radius: 5px;
-    }
-
-    /* ICON */
-    .icon {
-        background-color: #89b5f0;
-        transition: all .5s;
-        position: fixed;
-        top: 15px;
-        right: 15px;
-        width: 100px;
-        height: 100px;
-        border-radius: 100%;
-        overflow: visible;
-    }
-
-    .icon:hover {
-        box-shadow: 5px 5px 10px 2px rgba(0, 0, 0, 0.5);
-        cursor: pointer;
-    }
-
-    /* SLIDER (long oval) */
-    .slider {
-        position: absolute;
-        top: -220px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 50px;
-        height: 220px;
-        background: #dbdbdb;
-        border-radius: 100px;
-
-        transition:
-            top .4s ease,
-            width .4s ease .4s,
-            opacity .3s ease;
-
-        opacity: 0;
-
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 15px;
-        padding: 20px 0;
-    }
-
-    .icon:hover .slider {
-        top: 110px;
-        opacity: 1;
-        width: 160px;
-    }
-
-    /* MENU ITEMS */
-    .menu-item {
-        width: 100px;
-        padding: 10px;
-        background: white;
-        border-radius: 20px;
-        text-align: center;
-        font-weight: bold;
-        cursor: pointer;
-        border: 1px solid #bcbcbc;
-
-        opacity: 0;
-        transform: translateY(-10px);
-        transition: opacity .3s ease, transform .3s ease;
-        transition-delay: .8s;
-    }
-
-    .icon:hover .menu-item {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    .menu-item:hover {
-        background: #c7dfff;
-        transform: scale(1.05);
-    }
-</style>
-</head>
-<body>
-
-<div id="container">
-    <h1>Chat</h1>
-
-    <input id="messageInput" placeholder="Write something..." />
-    <button onclick="addMessage()">Post</button>
-
-    <ul id="messagesList"></ul>
-</div>
-
-<div class="icon">
-    <div class="slider">
-        <a href="https://hxes.github.io/learningwonders/eduventures"><div class="menu-item">Profile</div></a>
-        <a href="https://docs.google.com/document/d/1_FmH3BlSBQI7FGgAQL59-ZPe8eCxs35wel6JUyVaG8Q/preview?pru=AAABmjcGSz8*SBdCgpF-BT5VSbJIJenr1Q&tab=t.0#"><div class="menu-item">Settings</div></a>
-        <a href="https://www.engineering.com/games/"><div class="menu-item">About</div></a>
-        <div class="menu-item" onclick="renameUser()">Rename</div>
-
-    </div>
-
-</div>
-
-<script>
-    /* -------------------------
-       USERNAME SETUP
-    ------------------------- */
-    let username = localStorage.getItem("username");
-    if (!username) {
-        username = prompt("Enter your name:");
-        if (!username || username.trim() === "") {
-            username = "Anonymous";
-        }
-        localStorage.setItem("username", username);
-    }
-
-    /* Allow user to rename themselves */
-    function renameUser() {
-        let newName = prompt("Enter a new name:");
-        if (!newName || newName.trim() === "") {
-            alert("Name cannot be empty");
-            return;
-        }
-        username = newName.trim();
-        localStorage.setItem("username", username);
-        alert("Your name has been updated to: " + username);
-        renderMessages();
-    }
-
-    /* -------------------------
-       ADMIN AUTHENTICATION
-    ------------------------- */
-
-    let isOwner = localStorage.getItem("isOwner") === "true";
-
-    // Track currently pressed keys
-    const pressedKeys = new Set();
-
-    document.addEventListener("keydown", (e) => {
-        pressedKeys.add(e.key.toLowerCase());
-
-        const hasShift = pressedKeys.has("shift");
-        const hasJ = pressedKeys.has("j");
-        const hasK = pressedKeys.has("k");
-        const hasO = pressedKeys.has("o");
-
-        // Toggle admin mode ONLY when all 4 keys are held
-        if (hasShift && hasJ && hasK && hasO) {
-            if (isOwner) {
-                localStorage.removeItem("isOwner");
-                isOwner = false;
-                alert("Admin mode disabled");
-            } else {
-                localStorage.setItem("isOwner", "true");
-                isOwner = true;
-                alert("Admin mode enabled");
+<html>
+    <head>
+        <title>Portland</title>
+        <style>
+            body{
+                margin: 0;
             }
-            renderMessages();
-        }
-    });
-
-    document.addEventListener("keyup", (e) => {
-        pressedKeys.delete(e.key.toLowerCase());
-    });
-
-    // Long press icon for 5 seconds to enable admin mode
-    let pressTimer;
-    const icon = document.querySelector(".icon");
-
-    icon.addEventListener("mousedown", () => {
-        pressTimer = setTimeout(() => {
-            localStorage.setItem("isOwner", "true");
-            isOwner = true;
-            alert("Admin mode enabled");
-            renderMessages();
-        }, 5000);
-    });
-
-    icon.addEventListener("mouseup", () => clearTimeout(pressTimer));
-    icon.addEventListener("mouseleave", () => clearTimeout(pressTimer));
-
-    /* -------------------------
-       MESSAGE SYSTEM
-    ------------------------- */
-
-    let messages = JSON.parse(localStorage.getItem("messages")) || [];
-
-    function renderMessages() {
-        const list = document.getElementById("messagesList");
-        list.innerHTML = "";
-
-        messages.forEach((msg, index) => {
-            const li = document.createElement("li");
-
-            li.innerHTML = `
-                <strong>${msg.name}</strong> — <em>${msg.time}</em><br>
-                ${msg.text}
-            `;
-
-            // Delete button only for owner
-            if (isOwner) {
-                const del = document.createElement("button");
-                del.textContent = "Delete";
-                del.style.marginTop = "5px";
-                del.style.background = "#ff4d4d";
-                del.style.color = "white";
-                del.style.border = "none";
-                del.style.padding = "5px 10px";
-                del.style.borderRadius = "5px";
-                del.style.cursor = "pointer";
-
-                del.onclick = () => {
-                    messages.splice(index, 1);
-                    localStorage.setItem("messages", JSON.stringify(messages));
-                    renderMessages();
-                };
-
-                li.appendChild(del);
+            .container{
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
             }
+            .title{
+                font-size: 60px;
+                color: #ffffff;
+                height: 50vh;
+                background-size: cover;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background-image: url(https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNEh4PXJpUmRvjGjlxaAMxbVezY9kuLQA4N8n4PdhYwg&s=10);
+                text-shadow: 0 0 30px  #000000;
+                backgroun-position: center;
+                width: 100%;
+            }
+            .sectionone{
+                display: flex;
+                align-items: flex-start;
+                justify-content: flex-start;
+                padding-left: 25vw;
+                width: 100%;
+            }
+            .about{
+                font-size: 15px;
+                border-radius: 15px;
+                background-color: #E8E8E8;
+                box-shadow: 0 0 15px #aaaaaa;
+                margin-top: 20vh;
+                padding: 20px;
+                width: 65vw;
+            }
+        </style>
 
-            list.appendChild(li);
-        });
-    }
-
-    function addMessage() {
-        const input = document.getElementById("messageInput");
-        const text = input.value.trim();
-        if (text === "") return;
-
-        const now = new Date();
-        const timeString = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-        const messageObj = {
-            name: username,
-            text: text,
-            time: timeString
-        };
-
-        messages.push(messageObj);
-        localStorage.setItem("messages", JSON.stringify(messages));
-
-        input.value = "";
-        renderMessages();
-    }
-
-    renderMessages();
-</script>
-
-
-</body>
+    </head>
+    <body>
+        
+        <div class="container">
+            <h1 class="title">Portland</h1>
+                <div class="sectionone">
+                    <p class="about">Portland, Oregon is a beautiful city situated in the Pacific Northwest. Its diverse landscape includes forestry, desert, mountains, and a combination of bustling and quieter areas. It is extremely bike friendly and walkable, and public transportation is more than common. Consider taking the MAX light rail or the many buses around the city! Some popular destinations include the Moda Center, home of the Portland Trailblazers basketball team, and Providence Park of the Portland Timbers MLS team and the Thorns, of the NWSL.</p>
+                </div>
+        </div>
+        
+    </body>
 </html>
